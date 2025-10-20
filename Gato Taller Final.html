@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gato Taller - Escuela de Arte</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #141414;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 50px;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+            transition: background 0.3s;
+        }
+        
+        .navbar.scrolled {
+            background: #141414;
+        }
+        
+        .navbar-logo {
+            color: #FF6B6B;
+            font-size: 32px;
+            font-weight: bold;
+            font-family: 'Brush Script MT', cursive;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .navbar-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .navbar-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        .navbar-links a:hover {
+            color: #FF6B6B;
+        }
+        
+        .language-selector {
+            background: transparent;
+            color: white;
+            border: 1px solid #555;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .hero-section {
+            height: 80vh;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.8) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 50px;
+            margin-top: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        
+        .hero-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .hero-description {
+            max-width: 600px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .play-button, .info-button {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .play-button {
+            background-color: #FF6B6B;
+            color: white;
+        }
+        
+        .play-button:hover {
+            background-color: #FF5252;
+        }
+        
+        .info-button {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: white;
+        }
+        
+        .info-button:hover {
+            background-color: rgba(109, 109, 110, 0.9);
+        }
+        
+        .age-rating {
+            background-color: rgba(51, 51, 51, 0.6);
+            border-left: 3px solid #dcdcdc;
+            padding: 0 10px;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .recommendations-section {
+            padding: 30px 50px;
+        }
+        
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .carousel {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+        
+        .carousel::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .carousel-item {
+            min-width: 200px;
+            height: 300px;
+            background-color: #2f2f2f;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #aaa;
+            font-size: 14px;
+            transition: transform 0.3s;
+            cursor: pointer;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .carousel-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        
+        .carousel-item .title {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            text-align: center;
+        }
+        
+        /* Estilos para submenús */
+        .submenu {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 50px;
+        }
+        
+        .submenu.active {
+            display: block;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 2001;
+        }
+        
+        .submenu-content {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            color: white;
+            position: relative;
+        }
+        
+        /* Estilos mejorados para contenido financiero */
+        .financial-content {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+        
+        .financial-content h2 {
+            color: #FF6B6B;
+            margin-bottom: 20px;
+            font-size: 28px;
+            text-align: center;
+            border-bottom: 2px solid #FF6B6B;
+            padding-bottom: 10px;
+        }
+        
+        .financial-content h3 {
+            color: #FF6B6B;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+        
+        .financial-content p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .financial-content table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .financial-content th {
+            background: linear-gradient(to right, #FF6B6B, #FF8E8E);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .financial-content td {
+            padding: 15px;
+            border-bottom: 1px solid #444;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .financial-content tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .financial-content tr:hover td {
+            background-color: rgba(255, 107, 107, 0.1);
+        }
+        
+        /* Tarjetas de métricas */
+        .metrics-cards {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .metric-card {
+            flex: 1;
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #FF6B6B;
+        }
+        
+        .metric-card h4 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+        
+        .metric-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #FF6B6B;
+        }
+        
+        /* Gráficos reales */
+        .charts-container {
+            display: flex;
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .chart {
+            flex: 1;
+            background: #2d2d2d;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .chart h4 {
+            margin-bottom: 15px;
+            text-align: center;
+            color: #FF6B6B;
+        }
+        
+        .chart-container {
+            height: 200px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .bar {
+            width: 40px;
+            background: linear-gradient(to top, #FF6B6B, #FF8E8E);
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            transition: height 0.5s ease;
+        }
+        
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            color: #ccc;
+        }
+        
+        .bar-value {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* Gráfico circular */
+        .pie-chart {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #FF6B6B 0% 40%,
+                #4CAF50 40% 70%,
+                #2196F3 70% 85%,
+                #FFC107 85% 100%
+            );
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .pie-center {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: #2d2d2d;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .pie-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 15px;
+            gap: 10px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            margin-right: 5px;
+        }
+        
+        /* Gráfico de líneas */
+        .line-chart {
+            height: 180px;
+            position: relative;
+            margin: 10px 0;
+        }
+        
+        .line-path {
+            fill: none;
+            stroke: #FF6B6B;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        
+        .area-path {
+            fill: url(#areaGradient);
+            opacity: 0.3;
+        }
+        
+        .grid-line {
+            stroke: #444;
+            stroke-width: 1;
+            stroke-dasharray: 4;
+        }
+        
+        /* Indicadores de tendencia */
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .trend-up {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+        }
+        
+        .trend-down {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #F44336;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            
+            .navbar-logo {
+                font-size: 24px;
+            }
+            
+            .navbar-links {
+                gap: 10px;
+            }
+            
+            .navbar-links a {
+                font-size: 12px;
+            }
+            
+            .hero-section {
+                padding: 0 20px;
+                height: 70vh;
+            }
+            
+            .hero-title {
+                font-size: 32px;
+            }
+            
+            .recommendations-section {
+                padding: 20px;
+            }
+            
+            .carousel-item {
+                min-width: 150px;
+                height: 225px;
+            }
+            
+            .submenu {
+                padding: 20px;
+            }
+            
+            .submenu-content {
+                padding: 20px;
+            }
+            
+            .metrics-cards, .charts-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra de navegación -->
+    <nav class="navbar">
+        <div class="navbar-logo">Gato Taller</div>
+        <div class="navbar-links">
+            <a href="#">Inicio</a>
+            <a href="#" id="ingresos-link">Ingresos</a>
+            <a href="#" id="mediana-link">Mediana</a>
+            <a href="#" id="varianza-link">Varianza</a>
+            <select class="language-selector" id="language-selector">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+            </select>
+        </div>
+    </nav>
+
+    <!-- Sección principal (hero) -->
+    <section class="hero-section">
+        <img class="hero-image" src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80" alt="Taller de Arte">
+        <div class="age-rating">13+</div>
+        <h1 class="hero-title">TALLER EN VIVO</h1>
+        <p class="hero-description">Descubre el fascinante mundo del arte contemporáneo en nuestro taller exclusivo. Aprende técnicas innovadoras de artistas reconocidos y desarrolla tu propio estilo creativo.</p>
+        <div class="hero-buttons">
+            <button class="play-button">▶ Reproducir</button>
+            <button class="info-button">ⓘ Más información</button>
+        </div>
+    </section>
+
+    <!-- Sección de recomendaciones -->
+    <section class="recommendations-section">
+        <h2 class="section-title">Estrategias de innovación</h2>
+        <div class="carousel">
+            <div class="carousel-item" id="oso-polar-item">
+                <img src="https://images.unsplash.com/photo-1574870111867-089754bcdd46?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Oso Polar">
+                <div class="title">Oso Polar</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="KROPZ">
+                <div class="title">16 KROPZ</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Arte Abstracto">
+                <div class="title">Arte Abstracto</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Pintura Digital">
+                <div class="title">Pintura Digital</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Escultura">
+                <div class="title">Escultura</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1542744095-fcf48d80b0fd?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Fotografía">
+                <div class="title">Fotografía</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Otra sección de recomendaciones -->
+    <section class="recommendations-section">
+        <h2 class="section-title">Técnicas Avanzadas</h2>
+        <div class="carousel">
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1549289524-06cf8837ace5?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Acuarela Moderna">
+                <div class="title">Acuarela Moderna</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Arte Urbano">
+                <div class="title">Arte Urbano</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1578301978018-3005759f48f7?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Diseño Gráfico">
+                <div class="title">Diseño Gráfico</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1578321272177-44c4767c0985?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Ilustración Digital">
+                <div class="title">Ilustración Digital</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1578321272177-44c4767c0985?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Animación 3D">
+                <div class="title">Animación 3D</div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1579783900882-cb7a0be7a8e7?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Arte Conceptual">
+                <div class="title">Arte Conceptual</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Submenús -->
+    <div class="submenu" id="ingresos-submenu">
+        <button class="close-btn">×</button>
+        <div class="submenu-content">
+            <h2>Análisis de Ingresos</h2>
+            <div class="financial-content">
+                <div class="metrics-cards">
+                    <div class="metric-card">
+                        <h4>Ingresos Mensuales</h4>
+                        <div class="value">$4,000,000</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Gastos Mensuales</h4>
+                        <div class="value">$2,000,000</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Utilidad Neta</h4>
+                        <div class="value">$2,000,000</div>
+                    </div>
+                </div>
+                
+                <div class="charts-container">
+                    <div class="chart">
+                        <h4>Tendencia de Ingresos</h4>
+                        <div class="chart-container">
+                            <div class="bar" style="height: 80%;">
+                                <div class="bar-value">$4.0M</div>
+                                <div class="bar-label">2024</div>
+                            </div>
+                            <div class="bar" style="height: 65%;">
+                                <div class="bar-value">$3.2M</div>
+                                <div class="bar-label">2023</div>
+                            </div>
+                            <div class="bar" style="height: 50%;">
+                                <div class="bar-value">$2.5M</div>
+                                <div class="bar-label">2022</div>
+                            </div>
+                            <div class="bar" style="height: 35%;">
+                                <div class="bar-value">$1.7M</div>
+                                <div class="bar-label">2021</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart">
+                        <h4>Distribución de Gastos</h4>
+                        <div class="pie-chart">
+                            <div class="pie-center"></div>
+                        </div>
+                        <div class="pie-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #FF6B6B;"></div>
+                                <span>Materiales (40%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #4CAF50;"></div>
+                                <span>Personal (30%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #2196F3;"></div>
+                                <span>Marketing (15%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #FFC107;"></div>
+                                <span>Otros (15%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Dashboard Financiero</h3>
+                <table>
+                    <tr>
+                        <th>Concepto</th>
+                        <th>Valor</th>
+                        <th>Tendencia</th>
+                    </tr>
+                    <tr>
+                        <td>Ingresos Mensuales</td>
+                        <td>$4,000,000</td>
+                        <td><span class="trend-indicator trend-up">+12%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Gastos Mensuales</td>
+                        <td>$2,000,000</td>
+                        <td><span class="trend-indicator trend-down">-5%</span></td>
+                    </tr>
+                    <tr>
+                        <td>Utilidad Neta</td>
+                        <td>$2,000,000</td>
+                        <td><span class="trend-indicator trend-up">+25%</span></td>
+                    </tr>
+                </table>
+                <p>Este dashboard muestra el análisis financiero mensual de Gato Taller. Los ingresos han mostrado un crecimiento constante durante el último trimestre.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="submenu" id="mediana-submenu">
+        <button class="close-btn">×</button>
+        <div class="submenu-content">
+            <h2>Análisis de Mediana</h2>
+            <div class="financial-content">
+                <div class="metrics-cards">
+                    <div class="metric-card">
+                        <h4>Mediana Último Mes</h4>
+                        <div class="value">$1,500,000</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Mediana Trimestral</h4>
+                        <div class="value">$1,750,000</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Mediana Anual</h4>
+                        <div class="value">$2,000,000</div>
+                    </div>
+                </div>
+                
+                <div class="charts-container">
+                    <div class="chart">
+                        <h4>Distribución de Valores</h4>
+                        <div class="chart-container">
+                            <div class="bar" style="height: 30%;">
+                                <div class="bar-value">$0.5M</div>
+                                <div class="bar-label">Q1</div>
+                            </div>
+                            <div class="bar" style="height: 60%;">
+                                <div class="bar-value">$1.0M</div>
+                                <div class="bar-label">Q2</div>
+                            </div>
+                            <div class="bar" style="height: 100%;">
+                                <div class="bar-value">$1.5M</div>
+                                <div class="bar-label">Q3</div>
+                            </div>
+                            <div class="bar" style="height: 80%;">
+                                <div class="bar-value">$1.2M</div>
+                                <div class="bar-label">Q4</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart">
+                        <h4>Comparación de Medianas</h4>
+                        <svg class="line-chart" viewBox="0 0 300 180">
+                            <defs>
+                                <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#FF6B6B" stop-opacity="0.8"/>
+                                    <stop offset="100%" stop-color="#FF6B6B" stop-opacity="0.1"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Líneas de la grilla -->
+                            <line class="grid-line" x1="0" y1="30" x2="300" y2="30"/>
+                            <line class="grid-line" x1="0" y1="60" x2="300" y2="60"/>
+                            <line class="grid-line" x1="0" y1="90" x2="300" y2="90"/>
+                            <line class="grid-line" x1="0" y1="120" x2="300" y2="120"/>
+                            <line class="grid-line" x1="0" y1="150" x2="300" y2="150"/>
+                            
+                            <!-- Área bajo la curva -->
+                            <path class="area-path" d="M0,150 L50,120 L100,90 L150,60 L200,90 L250,120 L300,150"/>
+                            
+                            <!-- Línea principal -->
+                            <path class="line-path" d="M0,150 L50,120 L100,90 L150,60 L200,90 L250,120 L300,150"/>
+                            
+                            <!-- Puntos de datos -->
+                            <circle cx="0" cy="150" r="4" fill="#FF6B6B"/>
+                            <circle cx="50" cy="120" r="4" fill="#FF6B6B"/>
+                            <circle cx="100" cy="90" r="4" fill="#FF6B6B"/>
+                            <circle cx="150" cy="60" r="4" fill="#FF6B6B"/>
+                            <circle cx="200" cy="90" r="4" fill="#FF6B6B"/>
+                            <circle cx="250" cy="120" r="4" fill="#FF6B6B"/>
+                            <circle cx="300" cy="150" r="4" fill="#FF6B6B"/>
+                        </svg>
+                    </div>
+                </div>
+                
+                <h3>Análisis Estadístico - Mediana</h3>
+                <p>La mediana representa el valor central en un conjunto de datos ordenados, proporcionando una medida robusta contra valores atípicos.</p>
+                <table>
+                    <tr>
+                        <th>Período</th>
+                        <th>Mediana</th>
+                        <th>Estabilidad</th>
+                    </tr>
+                    <tr>
+                        <td>Último mes</td>
+                        <td>$1,500,000</td>
+                        <td><span class="trend-indicator trend-up">Alta</span></td>
+                    </tr>
+                    <tr>
+                        <td>Último trimestre</td>
+                        <td>$1,750,000</td>
+                        <td><span class="trend-indicator trend-up">Media</span></td>
+                    </tr>
+                    <tr>
+                        <td>Último año</td>
+                        <td>$2,000,000</td>
+                        <td><span class="trend-indicator trend-up">Alta</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="submenu" id="varianza-submenu">
+        <button class="close-btn">×</button>
+        <div class="submenu-content">
+            <h2>Análisis de Varianza</h2>
+            <div class="financial-content">
+                <div class="metrics-cards">
+                    <div class="metric-card">
+                        <h4>Varianza Total</h4>
+                        <div class="value">$200,000</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Desviación Estándar</h4>
+                        <div class="value">$14,142</div>
+                    </div>
+                    <div class="metric-card">
+                        <h4>Coeficiente de Variación</h4>
+                        <div class="value">7.07%</div>
+                    </div>
+                </div>
+                
+                <div class="charts-container">
+                    <div class="chart">
+                        <h4>Análisis de Varianza</h4>
+                        <div class="chart-container">
+                            <div class="bar" style="height: 70%; background: linear-gradient(to top, #4CAF50, #66BB6A);">
+                                <div class="bar-value">-$50K</div>
+                                <div class="bar-label">Materiales</div>
+                            </div>
+                            <div class="bar" style="height: 100%; background: linear-gradient(to top, #F44336, #EF5350);">
+                                <div class="bar-value">+$100K</div>
+                                <div class="bar-label">Personal</div>
+                            </div>
+                            <div class="bar" style="height: 60%; background: linear-gradient(to top, #4CAF50, #66BB6A);">
+                                <div class="bar-value">-$50K</div>
+                                <div class="bar-label">Marketing</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart">
+                        <h4>Control de Presupuesto</h4>
+                        <div class="pie-chart" style="background: conic-gradient(
+                            #4CAF50 0% 60%,
+                            #F44336 60% 80%,
+                            #FFC107 80% 100%
+                        );">
+                            <div class="pie-center"></div>
+                        </div>
+                        <div class="pie-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #4CAF50;"></div>
+                                <span>Dentro Presupuesto (60%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #F44336;"></div>
+                                <span>Sobre Presupuesto (20%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #FFC107;"></div>
+                                <span>Bajo Presupuesto (20%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>Análisis de Varianza Presupuestaria</h3>
+                <p>El análisis de varianza compara los valores presupuestados con los reales para identificar desviaciones y tomar acciones correctivas.</p>
+                <table>
+                    <tr>
+                        <th>Categoría</th>
+                        <th>Presupuestado</th>
+                        <th>Real</th>
+                        <th>Varianza</th>
+                        <th>Estado</th>
+                    </tr>
+                    <tr>
+                        <td>Materiales</td>
+                        <td>$500,000</td>
+                        <td>$450,000</td>
+                        <td>-$50,000</td>
+                        <td><span class="trend-indicator trend-up">Favorable</span></td>
+                    </tr>
+                    <tr>
+                        <td>Personal</td>
+                        <td>$1,000,000</td>
+                        <td>$1,100,000</td>
+                        <td>+$100,000</td>
+                        <td><span class="trend-indicator trend-down">Desfavorable</span></td>
+                    </tr>
+                    <tr>
+                        <td>Marketing</td>
+                        <td>$300,000</td>
+                        <td>$250,000</td>
+                        <td>-$50,000</td>
+                        <td><span class="trend-indicator trend-up">Favorable</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="submenu" id="oso-polar-submenu">
+        <button class="close-btn">×</button>
+        <div class="submenu-content">
+            <h2>Workshop AI Marketing</h2>
+            <div class="financial-content">
+                <h3>Taller de Marketing con Inteligencia Artificial</h3>
+                <p>Contenido completo del taller de marketing con IA.</p>
+                <p>En este taller aprenderás:</p>
+                <ul>
+                    <li>Cómo utilizar IA para segmentación de mercado</li>
+                    <li>Automatización de campañas publicitarias</li>
+                    <li>Análisis predictivo de tendencias</li>
+                    <li>Personalización de contenidos con IA</li>
+                </ul>
+                <p>Duración: 4 semanas</p>
+                <p>Inversión: $350,000</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Efecto de cambio de navbar al hacer scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Funcionalidad para abrir/cerrar submenús
+        document.getElementById('ingresos-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('ingresos-submenu').classList.add('active');
+        });
+
+        document.getElementById('mediana-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('mediana-submenu').classList.add('active');
+        });
+
+        document.getElementById('varianza-link').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('varianza-submenu').classList.add('active');
+        });
+
+        document.getElementById('oso-polar-item').addEventListener('click', function() {
+            document.getElementById('oso-polar-submenu').classList.add('active');
+        });
+
+        // Cerrar submenús
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.closest('.submenu').classList.remove('active');
+            });
+        });
+
+        // Cerrar submenús al hacer clic fuera del contenido
+        document.querySelectorAll('.submenu').forEach(menu => {
+            menu.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // Cambio de idioma
+        document.getElementById('language-selector').addEventListener('change', function() {
+            const selectedLanguage = this.value;
+            if (selectedLanguage === 'en') {
+                // Cambiar a inglés
+                document.querySelector('.navbar-logo').textContent = 'Cat Workshop';
+                document.querySelector('.hero-title').textContent = 'LIVE WORKSHOP';
+                document.querySelector('.hero-description').textContent = 'Discover the fascinating world of contemporary art in our exclusive workshop. Learn innovative techniques from recognized artists and develop your own creative style.';
+                document.querySelector('.play-button').innerHTML = '▶ Play';
+                document.querySelector('.info-button').innerHTML = 'ⓘ More Info';
+                document.querySelector('.section-title').textContent = 'Innovation Strategies';
+                document.querySelectorAll('.section-title')[1].textContent = 'Advanced Techniques';
+                
+                // Cambiar títulos de los elementos del carrusel
+                document.querySelectorAll('.carousel-item .title').forEach((title, index) => {
+                    const titles = [
+                        'Polar Bear', '16 KROPZ', 'Abstract Art', 'Digital Painting', 
+                        'Sculpture', 'Photography', 'Modern Watercolor', 'Urban Art', 
+                        'Graphic Design', 'Digital Illustration', '3D Animation', 'Conceptual Art'
+                    ];
+                    if (index < titles.length) {
+                        title.textContent = titles[index];
+                    }
+                });
+            } else {
+                // Cambiar a español
+                document.querySelector('.navbar-logo').textContent = 'Gato Taller';
+                document.querySelector('.hero-title').textContent = 'TALLER EN VIVO';
+                document.querySelector('.hero-description').textContent = 'Descubre el fascinante mundo del arte contemporáneo en nuestro taller exclusivo. Aprende técnicas innovadoras de artistas reconocidos y desarrolla tu propio estilo creativo.';
+                document.querySelector('.play-button').innerHTML = '▶ Reproducir';
+                document.querySelector('.info-button').innerHTML = 'ⓘ Más información';
+                document.querySelector('.section-title').textContent = 'Estrategias de innovación';
+                document.querySelectorAll('.section-title')[1].textContent = 'Técnicas Avanzadas';
+                
+                // Cambiar títulos de los elementos del carrusel
+                document.querySelectorAll('.carousel-item .title').forEach((title, index) => {
+                    const titles = [
+                        'Oso Polar', '16 KROPZ', 'Arte Abstracto', 'Pintura Digital', 
+                        'Escultura', 'Fotografía', 'Acuarela Moderna', 'Arte Urbano', 
+                        'Diseño Gráfico', 'Ilustración Digital', 'Animación 3D', 'Arte Conceptual'
+                    ];
+                    if (index < titles.length) {
+                        title.textContent = titles[index];
+                    }
+                });
+            }
+        });
+
+        // Animación para las barras de los gráficos
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cuando se abre un submenú, animar las barras
+            document.querySelectorAll('.submenu').forEach(menu => {
+                menu.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('close-btn') || e.target === this) return;
+                    
+                    const bars = this.querySelectorAll('.bar');
+                    bars.forEach(bar => {
+                        const originalHeight = bar.style.height;
+                        bar.style.height = '0%';
+                        setTimeout(() => {
+                            bar.style.height = originalHeight;
+                        }, 100);
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
